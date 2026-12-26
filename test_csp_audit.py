@@ -25,6 +25,19 @@ class CSPAuditTests(unittest.TestCase):
         self.assertTrue(any("invalid directive" in item["message"] for item in findings))
         self.assertTrue(any("malformed nonce" in item["message"] for item in findings))
 
+    def test_empty_nonce_and_malformed_hash_algorithms(self):
+        for source in ("'nonce-'", "'sha256-'", "'sha384-broken", "'sha512-broken"):
+            with self.subTest(source=source):
+                findings = audit(f"script-src {source}")
+                self.assertTrue(
+                    any(
+                        "malformed nonce" in item["message"]
+                        or "malformed hash" in item["message"]
+                        for item in findings
+                    )
+                )
+        self.assertEqual(audit("script-src 'sha384-YWJj' 'sha512-ZGVm'"), [])
+
     def test_cli_json(self):
         with patch("sys.stdout") as output:
             self.assertEqual(main(["--value", "default-src 'self'; script-src 'unsafe-eval'", "--json"]), 0)
