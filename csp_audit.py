@@ -30,9 +30,13 @@ def audit(policy: str) -> list[dict[str, str]]:
             token = source.lower()
             if token in UNSAFE:
                 findings.append({"level": "review", "message": f"{directive} contains broad or unsafe source token {source}"})
-            elif token.startswith("'nonce-") and not token.endswith("'"):
+            elif token.startswith("'nonce-") and (
+                not token.endswith("'") or token == "'nonce-'"
+            ):
                 findings.append({"level": "error", "message": f"malformed nonce source: {source}"})
-            elif token.startswith("'sha256-") and not token.endswith("'"):
+            elif token.startswith(("'sha256-", "'sha384-", "'sha512-")) and (
+                not token.endswith("'") or token.endswith("-'")
+            ):
                 findings.append({"level": "error", "message": f"malformed hash source: {source}"})
     return findings
 
