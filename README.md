@@ -1,6 +1,6 @@
 # csp-policy-audit
 
-Local inspector for a Content-Security-Policy header value. It detects malformed/duplicate directive names, validates nonce and hash source base64-value syntax, and flags broad source tokens such as `*`, `http:`, `'unsafe-inline'`, and `'unsafe-eval'` for review. It does not fetch a website or claim a complete security assessment. See the [CSP Level 3 source expression grammar](https://www.w3.org/TR/CSP3/#grammardef-nonce-source).
+Local inspector for a Content-Security-Policy header value, including comma-separated policy lists. It detects malformed/duplicate directive names within each policy, validates nonce and hash source base64-value syntax, and flags broad source tokens such as `*`, `http:`, `'unsafe-inline'`, and `'unsafe-eval'` for review. It does not fetch a website or claim a complete security assessment. See the [CSP Level 3 policy-list grammar](https://www.w3.org/TR/CSP/#policies) and [source expression grammar](https://www.w3.org/TR/CSP3/#grammardef-nonce-source).
 
 ## Requirements
 
