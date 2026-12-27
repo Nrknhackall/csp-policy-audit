@@ -8,6 +8,15 @@ from csp_audit import audit, main
 
 
 class CSPAuditTests(unittest.TestCase):
+    def test_comma_separated_policies_are_audited_independently(self):
+        self.assertEqual(audit("default-src 'self', default-src 'none'"), [])
+        findings = audit("default-src 'self', script-src 'self'; script-src 'none'")
+        self.assertTrue(any("duplicate directive: script-src" in item["message"] for item in findings))
+
+    def test_invalid_directive_in_later_policy_is_reported(self):
+        findings = audit("default-src 'self', bad_name x")
+        self.assertTrue(any("invalid directive name: bad_name" in item["message"] for item in findings))
+
     def test_well_formed_policy(self):
         self.assertEqual(audit("default-src 'self'; img-src 'self' data:"), [])
 

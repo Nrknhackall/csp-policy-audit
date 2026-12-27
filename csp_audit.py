@@ -16,27 +16,28 @@ _HASH_SOURCE = re.compile(rf"^'(?:sha256|sha384|sha512)-{_BASE64_VALUE}'$", re.I
 
 def audit(policy: str) -> list[dict[str, str]]:
     findings: list[dict[str, str]] = []
-    seen: set[str] = set()
-    for segment in policy.split(";"):
-        words = segment.split()
-        if not words:
-            continue
-        directive, *sources = words
-        key = directive.lower()
-        if not DIRECTIVE.fullmatch(directive):
-            findings.append({"level": "error", "message": f"invalid directive name: {directive}"})
-            continue
-        if key in seen:
-            findings.append({"level": "error", "message": f"duplicate directive: {directive}"})
-        seen.add(key)
-        for source in sources:
-            token = source.lower()
-            if token in UNSAFE:
-                findings.append({"level": "review", "message": f"{directive} contains broad or unsafe source token {source}"})
-            elif token.startswith("'nonce-") and not _NONCE_SOURCE.fullmatch(source):
-                findings.append({"level": "error", "message": f"malformed nonce source: {source}"})
-            elif token.startswith(("'sha256-", "'sha384-", "'sha512-")) and not _HASH_SOURCE.fullmatch(source):
-                findings.append({"level": "error", "message": f"malformed hash source: {source}"})
+    for serialized_policy in policy.split(","):
+        seen: set[str] = set()
+        for segment in serialized_policy.split(";"):
+            words = segment.split()
+            if not words:
+                continue
+            directive, *sources = words
+            key = directive.lower()
+            if not DIRECTIVE.fullmatch(directive):
+                findings.append({"level": "error", "message": f"invalid directive name: {directive}"})
+                continue
+            if key in seen:
+                findings.append({"level": "error", "message": f"duplicate directive: {directive}"})
+            seen.add(key)
+            for source in sources:
+                token = source.lower()
+                if token in UNSAFE:
+                    findings.append({"level": "review", "message": f"{directive} contains broad or unsafe source token {source}"})
+                elif token.startswith("'nonce-") and not _NONCE_SOURCE.fullmatch(source):
+                    findings.append({"level": "error", "message": f"malformed nonce source: {source}"})
+                elif token.startswith(("'sha256-", "'sha384-", "'sha512-")) and not _HASH_SOURCE.fullmatch(source):
+                    findings.append({"level": "error", "message": f"malformed hash source: {source}"})
     return findings
 
 
