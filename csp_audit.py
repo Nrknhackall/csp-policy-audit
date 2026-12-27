@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-DIRECTIVE = re.compile(r"^[A-Za-z][A-Za-z0-9-]*$")
+DIRECTIVE = re.compile(r"^[A-Za-z0-9-]+$")
 UNSAFE = {"'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "*", "http:", "https:"}
 _BASE64_VALUE = r"[A-Za-z0-9+/_-]+={0,2}"
 _NONCE_SOURCE = re.compile(rf"^'nonce-{_BASE64_VALUE}'$", re.IGNORECASE)

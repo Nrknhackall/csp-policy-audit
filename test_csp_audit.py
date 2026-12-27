@@ -25,6 +25,9 @@ class CSPAuditTests(unittest.TestCase):
         self.assertTrue(any("invalid directive" in item["message"] for item in findings))
         self.assertTrue(any("malformed nonce" in item["message"] for item in findings))
 
+    def test_directive_name_grammar_allows_digit_and_hyphen_first(self):
+        self.assertEqual(audit("1st-party-src 'self'; -vendor-src 'self'"), [])
+
     def test_empty_nonce_and_malformed_hash_algorithms(self):
         for source in ("'nonce-'", "'sha256-'", "'sha384-broken", "'sha512-broken"):
             with self.subTest(source=source):
