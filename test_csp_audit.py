@@ -38,6 +38,20 @@ class CSPAuditTests(unittest.TestCase):
                 )
         self.assertEqual(audit("script-src 'sha384-YWJj' 'sha512-ZGVm'"), [])
 
+    def test_nonce_and_hash_base64_value_grammar(self):
+        valid = "script-src 'nonce-aA-_+/' 'sha256-YWJjZA==' 'sha384-YWJjZA=' 'sha512-YWJjZA'"
+        self.assertEqual(audit(valid), [])
+        for source, expected in (
+            ("'nonce-!'", "malformed nonce"),
+            ("'nonce-ab=c'", "malformed nonce"),
+            ("'sha256-!'", "malformed hash"),
+            ("'sha384-ab=c'", "malformed hash"),
+            ("'sha512-ab==='", "malformed hash"),
+        ):
+            with self.subTest(source=source):
+                findings = audit(f"script-src {source}")
+                self.assertTrue(any(expected in item["message"] for item in findings))
+
     def test_cli_json(self):
         with patch("sys.stdout") as output:
             self.assertEqual(main(["--value", "default-src 'self'; script-src 'unsafe-eval'", "--json"]), 0)

@@ -9,6 +9,9 @@ from pathlib import Path
 
 DIRECTIVE = re.compile(r"^[A-Za-z][A-Za-z0-9-]*$")
 UNSAFE = {"'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "*", "http:", "https:"}
+_BASE64_VALUE = r"[A-Za-z0-9+/_-]+={0,2}"
+_NONCE_SOURCE = re.compile(rf"^'nonce-{_BASE64_VALUE}'$", re.IGNORECASE)
+_HASH_SOURCE = re.compile(rf"^'(?:sha256|sha384|sha512)-{_BASE64_VALUE}'$", re.IGNORECASE)
 
 
 def audit(policy: str) -> list[dict[str, str]]:
@@ -30,13 +33,9 @@ def audit(policy: str) -> list[dict[str, str]]:
             token = source.lower()
             if token in UNSAFE:
                 findings.append({"level": "review", "message": f"{directive} contains broad or unsafe source token {source}"})
-            elif token.startswith("'nonce-") and (
-                not token.endswith("'") or token == "'nonce-'"
-            ):
+            elif token.startswith("'nonce-") and not _NONCE_SOURCE.fullmatch(source):
                 findings.append({"level": "error", "message": f"malformed nonce source: {source}"})
-            elif token.startswith(("'sha256-", "'sha384-", "'sha512-")) and (
-                not token.endswith("'") or token.endswith("-'")
-            ):
+            elif token.startswith(("'sha256-", "'sha384-", "'sha512-")) and not _HASH_SOURCE.fullmatch(source):
                 findings.append({"level": "error", "message": f"malformed hash source: {source}"})
     return findings
 
